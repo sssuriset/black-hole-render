@@ -1,0 +1,14 @@
+{
+  "camera_radius_rg": 30.0,
+  "width": 480,
+  "height": 300,
+  "analytic_radius_px": 61.462868852020556,
+  "measured_radius_px": 61.0,
+  "mismatched_away_from_boundary": 0,
+  "unresolved_pixels": 0,
+  "unresolved_away_from_boundary": 0,
+  "tolerance_px": 1.5,
+  "renderer": "llvmpipe (LLVM 19.1.7, 256 bits)",
+  "shading_mean_absolute_rgb_delta": 9.056303530092592,
+  "unresolved_at_128_steps": 17120
+}

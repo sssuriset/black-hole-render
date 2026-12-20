@@ -1,0 +1,16 @@
+Schwarzschild radius of one solar mass: 2.953339 km
+Analytic critical impact parameter: 5.196152423 r_g
+Numerical capture/escape bracket: [5.196136475, 5.196228027] r_g
+Static observer at r=30 r_g: shadow angular diameter = 19.265465 deg
+{'impact_parameter_rg': 4.0, 'outcome': 'captured', 'steps': 181, 'swept_angle_rad': 2.4045071561945814, 'minimum_sampled_radius_rg': 2.0002000000000004, 'max_relative_invariant_error': 1.812288996649869e-08}
+{'impact_parameter_rg': 5.1, 'outcome': 'captured', 'steps': 410, 'swept_angle_rad': 5.203315871943627, 'minimum_sampled_radius_rg': 2.0002000000000004, 'max_relative_invariant_error': 1.8356134279251535e-08}
+{'impact_parameter_rg': 5.19, 'outcome': 'captured', 'steps': 650, 'swept_angle_rad': 7.9857141395020195, 'minimum_sampled_radius_rg': 2.0001999999999986, 'max_relative_invariant_error': 1.814864514226855e-08}
+{'impact_parameter_rg': 5.2, 'outcome': 'escaped', 'steps': 617, 'swept_angle_rad': 9.764784214690986, 'minimum_sampled_radius_rg': 3.0686562502278205, 'max_relative_invariant_error': 1.81255774833744e-08}
+{'impact_parameter_rg': 5.4, 'outcome': 'escaped', 'steps': 279, 'swept_angle_rad': 5.866552108799942, 'minimum_sampled_radius_rg': 3.6000004964545123, 'max_relative_invariant_error': 1.76638448312616e-08}
+{'impact_parameter_rg': 7.0, 'outcome': 'escaped', 'steps': 126, 'swept_angle_rad': 4.01633837925887, 'minimum_sampled_radius_rg': 5.617351578993102, 'max_relative_invariant_error': 1.4040496654210699e-08}
+{'impact_parameter_rg': 10.0, 'outcome': 'escaped', 'steps': 85, 'swept_angle_rad': 3.3674946563809725, 'minimum_sampled_radius_rg': 8.789203943157142, 'max_relative_invariant_error': 9.70521041310235e-09}
+{'impact_parameter_rg': 20.0, 'numerical_deflection_rad': 0.23613599492751947, 'leading_weak_field_rad': 0.2, 'ratio_to_leading': 1.1806799746375973}
+{'impact_parameter_rg': 50.0, 'numerical_deflection_rad': 0.08508345192764688, 'leading_weak_field_rad': 0.08, 'ratio_to_leading': 1.063543149095586}
+{'impact_parameter_rg': 100.0, 'numerical_deflection_rad': 0.04122253911838314, 'leading_weak_field_rad': 0.04, 'ratio_to_leading': 1.0305634779595785}
+{'impact_parameter_rg': 200.0, 'numerical_deflection_rad': 0.020299967446053557, 'leading_weak_field_rad': 0.02, 'ratio_to_leading': 1.0149983723026779}
+{'impact_parameter_rg': 500.0, 'numerical_deflection_rad': 0.008047466792545865, 'leading_weak_field_rad': 0.008, 'ratio_to_leading': 1.0059333490682332}

@@ -99,7 +99,9 @@ On macOS, use Safari 15 or later, or any current Chrome or Firefox.</div>
     <input id="stp" type="range" min="128" max="1024" step="64" value="512"><output id="stpv">512</output></span>
   <span class="ctl"><label for="scl">scale</label>
     <input id="scl" type="range" min="0.35" max="1" step="0.05" value="0.55"><output id="sclv">0.55</output></span>
-  <button id="gr"   aria-pressed="true">relativity on</button>
+  <button id="gr"   aria-pressed="true">GR shading on</button>
+  <button id="diagnostic" aria-pressed="false">ray fate</button>
+  <span id="fateLegend" hidden style="color:#c8bfa8">red: captured · green: escaped · blue: unresolved</span>
   <button id="spin" aria-pressed="false">disk &#8635;</button>
   <button id="anim" aria-pressed="true">animating</button>
   <button id="reset">reset view</button>
@@ -115,7 +117,7 @@ precision highp float;
 precision highp int;
 
 // Schwarzschild null geodesics, planar Binet reduction: d2u/dphi2 = 3u^2 - u,
-// u = 1/r, G = c = M = 1. Same physics as the CPU-validated reference.
+// u = 1/r, G = c = M = 1. The companion Python solver integrates the same equation.
 
 out vec4 fragColor;
 
@@ -125,6 +127,7 @@ uniform float uTanHalfFov, uAspect, uRcam;
 uniform float uRin, uRout, uExposure, uTime, uSpin;
 uniform float uUEscape;
 uniform int   uMaxSteps;
+uniform int   uDiagnostic;   // 1 = classify vacuum rays (ignore disk)
 uniform int   uGRShade;      // 0 = emissivity only, 1 = full redshift + beaming
 
 const float U_HORIZON = 1.0 / (2.0 * 1.0001);
@@ -250,8 +253,11 @@ vec3 trace(vec3 P, vec3 D) {
     float r0 = length(P);
     vec3  n  = cross(P, D);
     float nn = length(n);
-    if (nn < 1.0e-7 * r0)
+    if (nn < 1.0e-7 * r0) {
+        if (uDiagnostic == 1)
+            return (dot(P, D) < 0.0) ? vec3(1.0,0.0,0.0) : vec3(0.0,1.0,0.0);
         return (dot(P, D) < 0.0) ? vec3(0.0) : starfield(normalize(D));
+    }
     n /= nn;
 
     vec3 e1 = P / r0;
@@ -278,6 +284,7 @@ vec3 trace(vec3 P, vec3 D) {
         phi += h;
 
         if (u < uUEscape) {                          // escaped, u may be < 0
+            if (uDiagnostic == 1) return vec3(0.0,1.0,0.0);
             vec3 rad = cos(phip) * e1 + sin(phip) * e2;
             vec3 tng = -sin(phip) * e1 + cos(phip) * e2;
             vec3 vel = -(dup / (up * up)) * rad + (1.0 / up) * tng;
@@ -285,7 +292,7 @@ vec3 trace(vec3 P, vec3 D) {
         }
 
         float s = cos(phi) * e1.z + sin(phi) * e2.z;
-        if (sPrev * s < 0.0) {
+        if (uDiagnostic == 0 && sPrev * s < 0.0) {
             float t  = sPrev / (sPrev - s);
             float t2 = t * t, t3 = t2 * t;
             float uc = ( 2.0*t3 - 3.0*t2 + 1.0) * up
@@ -301,9 +308,9 @@ vec3 trace(vec3 P, vec3 D) {
         }
         sPrev = s;
 
-        if (u > U_HORIZON) return vec3(0.0);
+        if (u > U_HORIZON) return uDiagnostic == 1 ? vec3(1.0,0.0,0.0) : vec3(0.0);
     }
-    return vec3(0.0);                                // step budget: near b_c
+    return uDiagnostic == 1 ? vec3(0.0,0.0,1.0) : vec3(0.0); // step budget, unresolved
 }
 
 void main() {
@@ -313,6 +320,7 @@ void main() {
                      + uCamRight * (sx * uTanHalfFov * uAspect)
                      + uCamUp    * (sy * uTanHalfFov));
     vec3 c = trace(uCamPos, D);
+    if (uDiagnostic == 1) { fragColor = vec4(c,1.0); return; }
     c = c / (1.0 + c);                               // Reinhard
     fragColor = vec4(pow(c, vec3(1.0 / 2.2)), 1.0);
 }
@@ -355,7 +363,7 @@ gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
 const U = {};
 for (const n of ["uRes","uCamPos","uCamFwd","uCamRight","uCamUp","uTanHalfFov",
                  "uAspect","uRcam","uRin","uRout","uExposure","uTime","uSpin",
-                 "uUEscape","uMaxSteps","uGRShade"])
+                 "uUEscape","uMaxSteps","uGRShade","uDiagnostic"])
   U[n] = gl.getUniformLocation(prog, n);
 
 // ------------------------------------------------------------------ state
@@ -364,7 +372,7 @@ const DEF = { r: 30.0, incl: 85.0, az: 0.0 };
 const state = {
   r: DEF.r, incl: DEF.incl, az: DEF.az,
   fov: 45, exposure: 0.65, steps: 512, scale: 0.55,
-  spin: 1.0, gr: 1, playing: !matchMedia("(prefers-reduced-motion: reduce)").matches,
+  spin: 1.0, gr: 1, diagnostic: false, playing: !matchMedia("(prefers-reduced-motion: reduce)").matches,
   time: 0
 };
 
@@ -419,6 +427,7 @@ function draw() {
   gl.uniform1f(U.uUEscape, 1.0 / Math.max(4 * state.r, 400));
   gl.uniform1i(U.uMaxSteps, state.steps);
   gl.uniform1i(U.uGRShade, state.gr);
+  gl.uniform1i(U.uDiagnostic, state.diagnostic ? 1 : 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
 }
 
@@ -429,7 +438,9 @@ function hud() {
   const pad = (k, v, c) =>
     `<b>${k.padEnd(8)}</b>= ${String(v).padStart(9)} <i>/ ${c}</i>`;
   document.getElementById("hud").innerHTML = [
-    pad("RCAM",   state.r.toFixed(1),            "camera radius [M]"),
+    pad("RCAM",   state.r.toFixed(1),            "camera radius [GM/c²]"),
+    pad("HORIZON", "2.0", "event horizon [GM/c²]"),
+    pad("PHOTON", "3.0", "photon sphere [GM/c²]"),
     pad("INCL",   state.incl.toFixed(1),         "inclination [deg]"),
     pad("AZ",     ((state.az % 360 + 360) % 360).toFixed(1), "azimuth [deg]"),
     pad("SHADOW", shadow.toFixed(2),             "shadow diameter [deg]"),
@@ -469,6 +480,7 @@ canvas.addEventListener("pointermove", e => {
   px = e.clientX; py = e.clientY;
 });
 canvas.addEventListener("pointerup", () => { dragging = false; });
+canvas.addEventListener("pointercancel", () => { dragging = false; });
 canvas.addEventListener("wheel", e => {
   e.preventDefault();
   state.r = Math.min(150, Math.max(4.6, state.r * Math.exp(e.deltaY * 0.0012)));
@@ -505,7 +517,11 @@ function toggle(id, get, set, label) {
   });
 }
 toggle("gr",   () => state.gr === 1,  v => state.gr = v ? 1 : 0,
-       () => state.gr ? "relativity on" : "relativity off");
+       () => state.gr ? "GR shading on" : "GR shading off");
+toggle("diagnostic", () => state.diagnostic, v => {
+  state.diagnostic = v;
+  document.getElementById("fateLegend").hidden = !v;
+}, () => state.diagnostic ? "ray fate on" : "ray fate");
 toggle("spin", () => state.spin < 0,  v => state.spin = v ? -1 : 1,
        () => state.spin > 0 ? "disk &#8635;" : "disk &#8634;");
 toggle("anim", () => state.playing,   v => state.playing = v,

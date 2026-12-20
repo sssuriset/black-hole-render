@@ -1,0 +1,14 @@
+test_capture_and_escape (test_geodesics.TestSchwarzschild.test_capture_and_escape) ... ok
+test_critical_parameter (test_geodesics.TestSchwarzschild.test_critical_parameter) ... ok
+test_invalid_input (test_geodesics.TestSchwarzschild.test_invalid_input) ... ok
+test_mass_scaling (test_geodesics.TestSchwarzschild.test_mass_scaling) ... ok
+test_photon_sphere_equilibrium (test_geodesics.TestSchwarzschild.test_photon_sphere_equilibrium) ... ok
+test_rk4_fourth_order (test_geodesics.TestSchwarzschild.test_rk4_fourth_order) ... ok
+test_static_observer_shadow (test_geodesics.TestSchwarzschild.test_static_observer_shadow) ... ok
+test_step_budget_is_unresolved (test_geodesics.TestSchwarzschild.test_step_budget_is_unresolved) ... ok
+test_weak_field (test_geodesics.TestSchwarzschild.test_weak_field) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.078s
+
+OK
